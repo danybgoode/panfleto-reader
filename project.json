@@ -1,0 +1,32 @@
+{
+  "schema": "gf-project/1",
+  "id": "panfleto",
+  "name": "panfleto",
+  "summary": "",
+  "folder": "fluxonline",
+  "tenant": "panfleto",
+  "recipe": null,
+  "urls": {
+    "public": [
+      {
+        "label": "Site",
+        "url": "https://panfleto.win"
+      }
+    ],
+    "admin": []
+  },
+  "repos": [
+    {
+      "repo": "danybgoode/panfleto-reader",
+      "role": "app",
+      "url": "https://github.com/danybgoode/panfleto-reader"
+    }
+  ],
+  "contacts": [],
+  "env": [
+    {
+      "where": "GitHub Actions",
+      "note": "repository secrets and variables"
+    }
+  ]
+}
