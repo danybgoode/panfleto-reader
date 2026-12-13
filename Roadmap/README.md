@@ -54,6 +54,7 @@ independently shippable slice of value.
 - ✅ Paywall-bypass link rail on every article (archive.ph · archive.is · unwall.app), told once, by the template
 - ✅ **Ad filtering** — every feed that existed on 2026-09-15 carries a block rule that matches ad *labels* ("Sponsored:", "Contenido patrocinado", `/sponsored/`), not ad words; on stored entries it blocks 4 of 32,499, all genuine deal posts
 - ✅ **Original-content fetching** — new feeds fetch the full article by default, and the 26 teaser feeds that existed on 2026-09-15 were switched on. When the site refuses panfleto, unwall.app is tried next. It runs off the poll path, one request per host, and every piece switches off in `deploy/.env`. BBC and FT still arrive as teasers, and the rail covers them
+- 🚧 **Article text in Editorial** — allow the full Miniflux fetch chain to finish and apply it to Techmeme's cited publisher URL before showing the incomplete-text message
 - ✅ **Comments** — a Hacker News article opens its thread inside the reader: lazy, nested 5 deep, sanitized, cached 10 minutes. Other sites keep the outbound link, and Reddit was cut (it blocks panfleto's IP)
 - ✅ The entry page says when an article is still being fetched ("Loading…"), or when automatic fetching found nothing and the paywall rail is the way in
 

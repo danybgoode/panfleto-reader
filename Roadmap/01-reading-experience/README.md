@@ -31,6 +31,7 @@ Build order runs top to bottom.
 | 7 | [`inline-comments`](inline-comments/README.md) — read the comments without leaving | ✅ shipped 2026-09-15 | high | M |
 | 11 | [`spike-personalized-editorial`](spike-personalized-editorial/README.md) — can the newspaper read one reader's feeds? | ✅ shipped 2026-09-15 | low | S |
 | 12 | [`personalized-edition`](personalized-edition/README.md) — your own feeds, as a newspaper | 📋 scaffolded | **high** | M |
+| 14 | [`article-fetch-reliability`](article-fetch-reliability/README.md) — exhaust Miniflux's fetch chain before giving up | 🏗️ in progress | **high** | S |
 
 **Dependencies:** **12 must not start before `03-agent-surface/mcp-token-handling` (#10)** — it consumes the per-user Miniflux key that #10 fixes (see the spike's D2); `ci-build-pipeline` (#8) should also land first, since 12 adds Vercel↔VM coupling. Wave 3 of that programme is seed `editorial-ranking-tuning` (#13), unscaffolded on purpose until 12 has run with real readers. The spike (5) blocks story 2.2 of autofetch (6). Both 6 and 7 patch the fork, so
 both wait for `09-platform-infra/miniflux-upstream-resync` — building either first means replaying a
