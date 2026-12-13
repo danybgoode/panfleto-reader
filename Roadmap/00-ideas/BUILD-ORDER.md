@@ -5,14 +5,14 @@
 
 # Build order — generated status board
 
-> **Generated 2026-09-16 — do not hand-edit.** Epic status SSOT = the epic `README.md` frontmatter
+> **Generated 2026-12-13 — do not hand-edit.** Epic status SSOT = the epic `README.md` frontmatter
 > `status:` field (set at epic close). To change what this shows, edit that field (or a seed for the
 > funnel), then run `node scripts/build-order.mjs`. This board and the Notion "Marketplace Roadmap"
 > DB are both *derived views* — never hand-edit the board.
 
-## 🏗️ Building now (0)
+## 🏗️ Building now (1)
 
-_None._
+- [The reader exhausts the article fetch chain before giving up](../../01-reading-experience/article-fetch-reliability/README.md) — 01 Reading experience · 0/1 stories
 
 ## 📋 Ready to build (scaffolded, not started) (0)
 
@@ -36,5 +36,15 @@ _None._
 
 - [An edition, not a river with quotas](seeds/editorial-ranking-tuning.md) — Ready · Feature · appetite M
 
+## ⚠️ Status drift — README frontmatter vs sprint/retro-derived (1)
+
+These epics’ authoritative README-frontmatter `status:` disagrees with what the sprint/retro
+derivation infers. The board trusts the **frontmatter**; a mismatch usually means a close-out
+forgot to set `status:` (or the README is stale). Reconcile the README, then this advisory clears.
+
+| Epic | frontmatter (used) | sprint/retro-derived |
+|---|---|---|
+| The reader exhausts the article fetch chain before giving up | In progress | Scaffolded |
+
 ---
-_Epics: 11 · seeds in funnel: 1 · status drift: 0. Regenerate with `node scripts/build-order.mjs`._
+_Epics: 12 · seeds in funnel: 1 · status drift: 1. Regenerate with `node scripts/build-order.mjs`._
