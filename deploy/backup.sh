@@ -2,8 +2,14 @@
 # Nightly Postgres dump -> OCI Object Storage.
 #
 # Authenticates with the instance principal granted by the dynamic group in
-# provision.sh, so there are no API keys on this host. Objects older than 30
-# days are removed by the bucket lifecycle policy, not by this script.
+# provision.sh, so there are no API keys on this host. Old objects are removed by
+# the bucket lifecycle policy (oracle-edge ops/provision.sh), not by this script:
+# daily dumps under db/miniflux- after 7 days, Sunday copies under weekly/ after 35.
+#
+# 15 Dec 2026: 30 daily copies of a dump that grew from 495 to 880 MB in a month
+# filled the tenancy's 20 GB Always Free Object Storage and OCI refused every
+# tenant's next backup (StorageLimitExceeded). 7 daily + 5 weekly is ~12 copies
+# instead of 30, with restore points still reaching back a month.
 set -euo pipefail
 
 BUCKET="${BUCKET:-panfleto-backups}"
@@ -28,6 +34,12 @@ oci os object put --auth instance_principal \
   --namespace "$NS" --bucket-name "$BUCKET" \
   --name "db/miniflux-$STAMP.sql.gz" \
   --file "$LOCAL" --force >/dev/null
+if [ "$(date -u +%u)" = 7 ]; then
+  oci os object put --auth instance_principal \
+    --namespace "$NS" --bucket-name "$BUCKET" \
+    --name "weekly/miniflux-$STAMP.sql.gz" \
+    --file "$LOCAL" --force >/dev/null
+fi
 
 # Keep only the last 3 locally; the bucket is the real archive.
 ls -1t /data/panfleto/backups/miniflux-*.sql.gz | tail -n +4 | xargs -r rm -f
