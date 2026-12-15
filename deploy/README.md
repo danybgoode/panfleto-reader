@@ -202,8 +202,9 @@ workflow permissions can remain read-only because this workflow requests its own
 The workflow does not run `update.sh` on the VM.
 
 Backups go to the `panfleto-backups` bucket under `db/`, authenticated by the
-instance principal — there are no API keys on the host. Objects expire after 30
-days via a bucket lifecycle policy.
+instance principal — there are no API keys on the host. A bucket lifecycle policy
+(oracle-edge `ops/provision.sh`) expires daily `db/miniflux-*` dumps after 7 days and the Sunday copies in
+`weekly/` after 35 (since 15 Dec 2026, when 30 daily dumps filled the tenancy's 20 GB).
 
 Restore:
 
