@@ -1,0 +1,38 @@
+name: Roadmap to Roots
+on:
+  push: { branches: [main, master] }
+  workflow_dispatch: {}
+permissions: { contents: read, pull-requests: read, id-token: write }
+concurrency: { group: roots-roadmap }
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - name: Send Roadmap/*.md and the state of the pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOME_URL: https://roots.despachobonsai.com
+          SPACE: despacho-bonsai
+          PROJECT: panfleto
+        run: |
+          cat > "$RUNNER_TEMP/send.mjs" <<'END'
+          import { execFileSync } from 'node:child_process'
+          import { readFileSync } from 'node:fs'
+          import { gzipSync } from 'node:zlib'
+          const run = (c, ...a) => execFileSync(c, a, { encoding: 'utf8', maxBuffer: 1e9 }), { HOME_URL, SPACE, PROJECT } = process.env
+          const wanted = /^Roadmap\/(horizon\.md|bets\/[^/]+\.md|00-ideas\/seeds\/[^/]+\.md|00-strategy\/north-star\.md|[^/]+\/[^/]+\/(README|RETROSPECTIVE|sprint-\d+)\.md)$/
+          const files = {}, begun = {}, changed = {}
+          for (const f of run('git', 'ls-files', '-z', 'Roadmap').split('\0')) if (wanted.test(f)) files[f] = readFileSync(f, 'utf8').slice(0, f.endsWith('RETROSPECTIVE.md') ? 3000 : 300000)
+          let day = ''
+          for (const l of run('git', '-c', 'core.quotePath=false', 'log', '--reverse', '--diff-filter=A', '--format=@%as', '--name-only', '--', 'Roadmap').split('\n')) if (l[0] === '@') day = l.slice(1); else if (/README\.md$/.test(l) && files[l]) begun[l] ??= day
+          for (const f of Object.keys(begun)) if (/^status:\s*shipped/m.test(files[f])) changed[f] = run('git', 'log', '-1', '--format=%as', '-G^status:', '--', f).trim() || begun[f]
+          const prs = JSON.parse(run('gh', 'pr', 'list', '--state', 'all', '--limit', '1000', '--json', 'number,headRefName,state,isDraft')).map((p) => ({ number: p.number, branch: p.headRefName, state: p.state, draft: p.isDraft }))
+          const ask = process.env.ACTIONS_ID_TOKEN_REQUEST_URL + '&audience=' + encodeURIComponent(HOME_URL + '/' + SPACE + '/' + PROJECT)
+          const { value } = await (await fetch(ask, { headers: { authorization: 'Bearer ' + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN } })).json()
+          const r = await fetch(HOME_URL + '/api/roadmap?w=' + SPACE + '&project=' + encodeURIComponent(PROJECT), { method: 'POST', headers: { authorization: 'Bearer ' + value, 'content-type': 'application/gzip' }, body: gzipSync(JSON.stringify({ files, prs, begun, changed })) })
+          console.log(r.status, await r.text()); if (!r.ok) process.exit(1)
+          END
+          node "$RUNNER_TEMP/send.mjs"
